@@ -33,3 +33,6 @@ webpack.records.json
 /functions/lib/
 .firebase/
 firebase-debug.log
+
+# Vercel
+.vercel/

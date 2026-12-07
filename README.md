@@ -66,6 +66,39 @@ Para probar la PWA y las notificaciones usa `build:ssr` + `serve:ssr` (los servi
    o desde Google Cloud > Cloud Scheduler > *Forzar ejecución* del job de `sendReminders`
    teniendo una clase que empiece en los próximos 10 minutos.
 
+## Despliegue en Vercel (sitio estático)
+
+Angular 7 no compila con las versiones de Node que ofrece Vercel (necesita Node 14), así que el build
+se hace localmente y se sube solo el resultado con `vercel deploy --prebuilt`. En Vercel no hay SSR;
+la PWA, el login, Firestore y las notificaciones funcionan igual porque se ejecutan en el navegador
+y en Cloud Functions.
+
+- `npm run build:vercel` → `ng build --prod` + `tools/vercel-output.js`, que genera `.vercel/output`
+  (Build Output API v3): fallback a `index.html` para las rutas de la app, `no-cache` para el service
+  worker y el manifest, y caché de un año para los archivos con hash.
+- `vercel.json` desactiva los despliegues automáticos por Git (el build remoto fallaría).
+
+**Una sola vez** (el CLI de Vercel necesita Node ≥ 18):
+
+```bash
+nvm use 24.22.3
+npx vercel@latest login
+npx vercel@latest link        # elige el proyecto de Vercel existente
+nvm use 14.21.3
+```
+
+En Firebase > Authentication > Configuración > **Dominios autorizados**, agrega el dominio de Vercel
+(p. ej. `tu-proyecto.vercel.app`); si no, el login con Google falla en producción.
+
+**Cada despliegue:**
+
+```bash
+npm run build:vercel                          # con Node 14
+nvm use 24.22.3
+npx vercel@latest deploy --prebuilt --prod
+nvm use 14.21.3
+```
+
 ## Modelo de datos (Firestore)
 
 ```

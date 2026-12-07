@@ -26,7 +26,8 @@
     "compile:server": "tsc -p server.tsconfig.json",
     "generate:prerender": "cd dist && node prerender",
     "serve:prerender": "cd dist/browser && http-server",
-    "serve:ssr": "node dist/server"
+    "serve:ssr": "node dist/server",
+    "build:vercel": "ng build --prod && node tools/vercel-output.js"
   },
   "pre-commit": [],
   "private": true,
