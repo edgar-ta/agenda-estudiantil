@@ -1,11 +1,11 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import * as moment from 'moment';
 import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest, Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { SubjectsService } from '../../services/subjects.service';
 import { TasksService } from '../../services/tasks.service';
-import { ITask, taskProgress } from '../../structures/task';
-import { TaskFormValue } from '../../shared/task-form.component';
+import { ITask, Priority, PRIORITIES, taskProgress } from '../../structures/task';
 import { formatDate, fromNow } from '../../shared/dates';
 
 @Component({
@@ -15,7 +15,10 @@ import { formatDate, fromNow } from '../../shared/dates';
 export class TaskDetailComponent implements OnDestroy {
 
     vm$: Observable<any>;
+    priorities = PRIORITIES;
     newItem = '';
+    editing = false;
+    draft: { title: string, subjectId: string | null, priority: Priority, date: string, time: string, description: string } | null = null;
     saved = false;
     private taskId = '';
     private savedTimer: any;
@@ -67,8 +70,42 @@ export class TaskDetailComponent implements OnDestroy {
         this.tasks.update(this.taskId, { items: task.items.filter((_, i) => i !== index) });
     }
 
-    save(value: TaskFormValue): void {
-        this.tasks.update(this.taskId, value);
+    /** Enfoca el título al entrar en modo edición. */
+    @ViewChild('titleInput') set titleInput(input: ElementRef<HTMLInputElement> | undefined) {
+        if (input) { setTimeout(() => input.nativeElement.focus()); }
+    }
+
+    startEdit(task: ITask): void {
+        const due = moment(task.dueDate);
+        this.draft = {
+            title: task.title,
+            subjectId: task.subjectId,
+            priority: task.priority,
+            date: due.format('YYYY-MM-DD'),
+            time: due.format('HH:mm'),
+            description: task.description || ''
+        };
+        this.editing = true;
+    }
+
+    cancelEdit(): void {
+        this.editing = false;
+        this.draft = null;
+    }
+
+    saveEdit(task: ITask): void {
+        if (!this.draft) { return; }
+        const dueDate = moment(`${this.draft.date} ${this.draft.time}`, 'YYYY-MM-DD HH:mm').toDate();
+        const changes: Partial<ITask> = {
+            title: this.draft.title.trim(),
+            subjectId: this.draft.subjectId,
+            priority: this.draft.priority,
+            description: this.draft.description.trim()
+        };
+        // Solo si cambió: una fecha nueva reinicia los recordatorios ya enviados.
+        if (dueDate.getTime() !== task.dueDate.getTime()) { changes.dueDate = dueDate; }
+        this.tasks.update(this.taskId, changes);
+        this.cancelEdit();
         this.saved = true;
         clearTimeout(this.savedTimer);
         this.savedTimer = setTimeout(() => this.saved = false, 2500);

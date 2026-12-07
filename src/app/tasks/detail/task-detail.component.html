@@ -6,19 +6,62 @@
     </p>
 
     <ng-container *ngIf="vm.task as task">
-        <header class="page-heading">
-            <div>
+        <!-- Encabezado: lectura -->
+        <header class="card panel task-header" *ngIf="!editing">
+            <div class="task-header__top">
                 <h1 [class.is-done-title]="task.done">{{ task.title }}</h1>
-                <p>
-                    <span *ngIf="vm.subject"><span class="color-dot" [style.background]="vm.subject.color"></span> {{ vm.subject.name }} · </span>
-                    Entrega {{ vm.dueLabel }}
-                </p>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(task)">
+                    <i class="fa fa-pencil" aria-hidden="true"></i> Editar
+                </button>
             </div>
-            <button type="button" class="btn" [class.btn-primary]="!task.done" [class.btn-secondary]="task.done" (click)="toggleDone(task)">
-                <i class="fa" [class.fa-check]="!task.done" [class.fa-undo]="task.done" aria-hidden="true"></i>
-                {{ task.done ? 'Reabrir tarea' : 'Marcar como terminada' }}
-            </button>
+            <div class="task-header__meta">
+                <span *ngIf="vm.subject"><span class="color-dot" [style.background]="vm.subject.color"></span> {{ vm.subject.name }}</span>
+                <span *ngIf="!vm.subject" class="text-muted">Sin materia</span>
+                <span><span class="priority-flag priority-{{ task.priority }}"></span> Prioridad {{ task.priority }}</span>
+                <span><i class="fa fa-clock-o" aria-hidden="true"></i> Entrega {{ vm.dueLabel }}</span>
+            </div>
+            <p class="task-header__description" *ngIf="task.description">{{ task.description }}</p>
+            <p class="task-header__description text-muted" *ngIf="!task.description">Sin descripción.</p>
+            <div class="form-actions">
+                <button type="button" class="btn" [class.btn-primary]="!task.done" [class.btn-secondary]="task.done" (click)="toggleDone(task)">
+                    <i class="fa" [class.fa-check]="!task.done" [class.fa-undo]="task.done" aria-hidden="true"></i>
+                    {{ task.done ? 'Reabrir tarea' : 'Marcar como terminada' }}
+                </button>
+            </div>
+            <p class="text-muted" *ngIf="saved" role="status" style="margin: 12px 0 0;">Cambios guardados.</p>
         </header>
+
+        <!-- Encabezado: edición -->
+        <form class="card panel task-header" *ngIf="editing && draft" (ngSubmit)="saveEdit(task)" (keydown.escape)="cancelEdit()" #editForm="ngForm">
+            <input class="form-control task-header__title-input" name="title" [(ngModel)]="draft.title"
+                   required maxlength="120" aria-label="Título" #titleInput>
+            <div class="form-grid">
+                <label class="form-label">Materia
+                    <select class="form-control" name="subject" [(ngModel)]="draft.subjectId">
+                        <option [ngValue]="null">Sin materia</option>
+                        <option *ngFor="let subject of vm.subjects" [ngValue]="subject.id">{{ subject.name }}</option>
+                    </select>
+                </label>
+                <label class="form-label">Prioridad
+                    <select class="form-control" name="priority" [(ngModel)]="draft.priority">
+                        <option *ngFor="let p of priorities" [ngValue]="p.value">{{ p.label }}</option>
+                    </select>
+                </label>
+                <label class="form-label">Fecha de entrega
+                    <input type="date" class="form-control" name="date" [(ngModel)]="draft.date" required>
+                </label>
+                <label class="form-label">Hora
+                    <input type="time" class="form-control" name="time" [(ngModel)]="draft.time" required>
+                </label>
+            </div>
+            <label class="form-label">Descripción <span>(opcional)</span>
+                <textarea class="form-control" name="description" [(ngModel)]="draft.description" maxlength="2000"></textarea>
+            </label>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancelar</button>
+                <button type="submit" class="btn btn-primary" [disabled]="!editForm.valid || !draft.title.trim()">Guardar</button>
+            </div>
+        </form>
 
         <h2 class="section-title">Pendientes</h2>
         <section class="card panel">
@@ -52,12 +95,6 @@
             <p class="form-warning" *ngIf="vm.allItemsDone && !task.done" style="margin: 12px 0 0;">
                 Completaste todos los pendientes. ¿Marcamos la tarea como terminada?
             </p>
-        </section>
-
-        <h2 class="section-title">Detalles</h2>
-        <section class="card panel">
-            <app-task-form [task]="task" [subjects]="vm.subjects" (save)="save($event)"></app-task-form>
-            <p class="text-muted" *ngIf="saved" role="status">Cambios guardados.</p>
         </section>
 
         <h2 class="section-title">Zona de peligro</h2>

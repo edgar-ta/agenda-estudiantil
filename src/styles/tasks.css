@@ -176,3 +176,44 @@
         flex: 1;
     }
 }
+
+/* ---------- Encabezado de tarea (lectura / edición) ---------- */
+.task-header {
+    margin-bottom: 8px;
+}
+
+.task-header__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.task-header h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.task-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 10px;
+    color: #4a5056;
+    font-size: 0.9rem;
+}
+
+.task-header__description {
+    margin: 16px 0;
+    white-space: pre-line;
+    line-height: 1.55;
+}
+
+.task-header__title-input {
+    margin-top: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+}
