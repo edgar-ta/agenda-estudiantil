@@ -12,4 +12,4 @@ export const firebaseConfig = {
 };
 
 // Cloud Messaging > Certificados push web > Par de claves (clave pública).
-export const fcmVapidKey = 'REEMPLAZAR_CON_TU_CLAVE_VAPID_PUBLICA';
+export const fcmVapidKey = 'BCm1zZaoLY8g7Ai_0WoW36Pvud20qxsAybWOZMf0KMg5FbrCdZjnZD54nPQn0PadYW3eU2doeVqbLpe6hBoFekU';
