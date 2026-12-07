@@ -5,6 +5,9 @@
             <p>{{ vm.rangeLabel }}</p>
         </div>
         <div class="toolbar">
+            <button type="button" class="btn btn-primary btn-sm" (click)="openDialog()">
+                <i class="fa fa-plus" aria-hidden="true"></i> Agregar clase
+            </button>
             <div class="segmented" role="group" aria-label="Días visibles">
                 <button type="button" [class.is-selected]="vm.weekdaysOnly" (click)="setWeekdaysOnly(true)">L – V</button>
                 <button type="button" [class.is-selected]="!vm.weekdaysOnly" (click)="setWeekdaysOnly(false)">L – D</button>
@@ -21,8 +24,9 @@
         </div>
     </header>
 
-    <p class="empty-state" *ngIf="!vm.hasClasses">
-        No hay clases registradas. <a routerLink="/materias">Agrega materias y sus horarios</a>.
+    <p class="schedule-hint text-muted">
+        <i class="fa fa-hand-pointer-o" aria-hidden="true"></i>
+        Arrastra sobre el horario (o toca un espacio libre) para agregar una clase.
     </p>
 
     <div class="week-scroll card">
@@ -40,7 +44,9 @@
             <div class="week__hours" [style.height.px]="vm.height">
                 <span class="week__hour" *ngFor="let hour of vm.hours" [style.top.px]="hour.top">{{ hour.label }}</span>
             </div>
-            <div class="week__column" *ngFor="let day of vm.days" [class.is-today]="day.isToday" [style.height.px]="vm.height">
+            <div class="week__column" *ngFor="let day of vm.days" [class.is-today]="day.isToday" [style.height.px]="vm.height"
+                 (pointerdown)="onPointerDown($event, day, vm)" (pointermove)="onPointerMove($event, vm)"
+                 (pointerup)="onPointerUp($event, vm)" (pointercancel)="onPointerCancel()">
                 <span class="week__line" *ngFor="let hour of vm.hours" [style.top.px]="hour.top"></span>
                 <a class="week__block" *ngFor="let item of day.blocks"
                    [routerLink]="['/materias', item.block.subjectId]"
@@ -52,8 +58,13 @@
                     <span>{{ item.block.start }}–{{ item.block.end }}</span>
                     <span *ngIf="item.subject?.room">{{ item.subject.room }}</span>
                 </a>
+                <span class="week__selection" *ngIf="selection && selection.iso === day.iso"
+                      [style.top.px]="selectionTop(vm)" [style.height.px]="selectionHeight()">{{ selectionLabel() }}</span>
                 <span class="week__now" *ngIf="day.isToday && vm.nowTop !== null" [style.top.px]="vm.nowTop"></span>
             </div>
         </div>
     </div>
+
+    <app-class-dialog *ngIf="dialog" [selection]="dialog" [subjects]="vm.subjects" [blocks]="vm.allBlocks"
+                      (closed)="closeDialog()"></app-class-dialog>
 </main>
