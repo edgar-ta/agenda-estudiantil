@@ -1,13 +1,29 @@
 <nav class="site-header">
     <div class="site-header__inner">
-        <a routerLink="/" class="site-brand">What to do</a>
-        <div class="site-navigation" *ngIf="afAuth.authState | async">
-            <a routerLink="/" class="nav-link">Mis listas</a>
-            <button type="button" class="nav-logout" (click)="logout()" aria-label="Cerrar sesión">
-                <i class="fa fa-sign-out" aria-hidden="true"></i>
-                <span>Cerrar sesión</span>
-            </button>
-        </div>
+        <a routerLink="/" class="site-brand">
+            <i class="fa fa-graduation-cap" aria-hidden="true"></i> Agenda Estudiantil
+        </a>
+        <ng-container *ngIf="afAuth.authState | async">
+            <div class="site-navigation">
+                <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
+                    <i class="fa fa-sun-o" aria-hidden="true"></i><span>Hoy</span>
+                </a>
+                <a routerLink="/horario" routerLinkActive="is-active" class="nav-link">
+                    <i class="fa fa-calendar" aria-hidden="true"></i><span>Horario</span>
+                </a>
+                <a routerLink="/materias" routerLinkActive="is-active" class="nav-link">
+                    <i class="fa fa-book" aria-hidden="true"></i><span>Materias</span>
+                </a>
+                <a routerLink="/tareas" routerLinkActive="is-active" class="nav-link">
+                    <i class="fa fa-check-square-o" aria-hidden="true"></i><span>Tareas</span>
+                </a>
+            </div>
+            <div class="site-actions">
+                <button type="button" class="nav-logout" (click)="logout()" aria-label="Cerrar sesión" title="Cerrar sesión">
+                    <i class="fa fa-sign-out" aria-hidden="true"></i>
+                </button>
+            </div>
+        </ng-container>
     </div>
 </nav>
 <router-outlet></router-outlet>

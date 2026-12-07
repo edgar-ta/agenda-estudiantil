@@ -1,7 +1,6 @@
 @import './styles/defaults.css';
 @import './styles/colors.css';
 @import '~font-awesome/css/font-awesome.min.css';
-@import 'ng-pick-datetime/assets/style/picker.min.css';
 
 body {
     min-width: 320px;

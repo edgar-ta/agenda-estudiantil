@@ -1,51 +1,40 @@
-import {BrowserModule} from '@angular/platform-browser';
-import {NgModule} from '@angular/core';
-import {RouterModule} from '@angular/router';
-import {AppComponent} from './base/app.component';
-import {HomeComponent} from './home/home.component';
-import {TransferHttpCacheModule} from '@nguniversal/common';
-import { environment } from '../environments/environment';
-import { AngularFireModule } from 'angularfire2';
-import {AngularFirestoreModule } from 'angularfire2/firestore';
-import {AngularFireAuthModule}from 'angularfire2/auth';
-import{routes} from './routers'
-import{AuthGuards} from './guards/auth.guard.services'
-import { AuthService } from './services/auth.services';
-import{UserServices} from  './services/user.sevice';
-import { LoginComponent } from './login/login.component';
-import { ListCreatorComponent } from './creator/list.creator.component';
+import { BrowserModule } from '@angular/platform-browser';
+import { NgModule } from '@angular/core';
+import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import{ListService}from './services/lists.service'
-import { ListComponent } from './creator/list/list.component';
-import { TodoCreatorComponent } from './todo/creator/todos.creator.component';
-import { TodoService } from './services/todos.service';
-import { TodoCardComponent } from './todo/card/todo.card.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { OwlDateTimeModule, OwlNativeDateTimeModule } from 'ng-pick-datetime';
+import { TransferHttpCacheModule } from '@nguniversal/common';
+import { AngularFireModule } from 'angularfire2';
+import { AngularFirestoreModule } from 'angularfire2/firestore';
+import { AngularFireAuthModule } from 'angularfire2/auth';
+
+import { environment } from '../environments/environment';
+import { routes } from './routers';
+import { AuthGuards } from './guards/auth.guard.services';
+import { AuthService } from './services/auth.services';
+import { UserService } from './services/user.service';
+import { SubjectsService } from './services/subjects.service';
+import { ClassesService } from './services/classes.service';
+import { TasksService } from './services/tasks.service';
+import { AppComponent } from './base/app.component';
+import { LoginComponent } from './login/login.component';
+
 @NgModule({
   declarations: [
     AppComponent,
-    HomeComponent,
-    LoginComponent,
-    ListCreatorComponent,
-    ListComponent,
-    TodoCreatorComponent,
-    TodoCardComponent
+    LoginComponent
   ],
   imports: [
-
-    
-    BrowserModule.withServerTransition({appId: 'my-app'}),
+    BrowserModule.withServerTransition({ appId: 'agenda-estudiantil' }),
     RouterModule.forRoot(routes),
     TransferHttpCacheModule,
     AngularFireModule.initializeApp(environment.firebase),
     AngularFireAuthModule,
     AngularFirestoreModule,
     FormsModule,
-    BrowserAnimationsModule,
-    OwlDateTimeModule, OwlNativeDateTimeModule
+    BrowserAnimationsModule
   ],
-  providers: [AuthService, AuthGuards, UserServices, ListService, TodoService],
+  providers: [AuthService, AuthGuards, UserService, SubjectsService, ClassesService, TasksService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

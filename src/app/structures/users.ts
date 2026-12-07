@@ -1,6 +1,6 @@
-export interface IUser{
-    name ?: string;
-    uid : string;
-    email ?: string;
-    bio ?: string;
+export interface IUser {
+    uid: string;
+    email?: string;
+    name?: string;
+    fcmTokens?: string[];
 }

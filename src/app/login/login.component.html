@@ -1,3 +1,11 @@
-<h1>Login</h1>
-
-<button type="button" name="button" (click)="login()">iniciar sesion </button>
+<main class="page-shell login-page">
+    <section class="card login-card">
+        <i class="fa fa-graduation-cap login-card__icon" aria-hidden="true"></i>
+        <h1>Agenda Estudiantil</h1>
+        <p>Tu horario de clases y tus tareas en un solo lugar, con recordatorios antes de cada clase y cada entrega.</p>
+        <button type="button" class="btn btn-primary full-width" (click)="login()" [disabled]="loading">
+            <i class="fa fa-google" aria-hidden="true"></i> Iniciar sesión con Google
+        </button>
+        <p class="form-error" *ngIf="error">{{ error }}</p>
+    </section>
+</main>

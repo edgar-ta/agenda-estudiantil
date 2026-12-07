@@ -1,31 +1,36 @@
-import { Injectable } from "@angular/core";
-import { AngularFireAuth } from "angularfire2/auth";
-
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AngularFireAuth } from 'angularfire2/auth';
 import * as firebase from 'firebase/app';
 import 'firebase/auth';
+import { UserService } from './user.service';
 
-import { Observable } from "rxjs";
-import { map, take, filter } from "rxjs/operators";
-
-import { IUser } from "../structures/users";
-import { UserServices } from "./user.sevice";
 @Injectable()
-export class AuthService{
+export class AuthService {
 
-    constructor(private afAuth : AngularFireAuth, private userS:UserServices){}
+    constructor(private afAuth: AngularFireAuth,
+                private users: UserService,
+                @Inject(PLATFORM_ID) platformId: Object) {
+        if (isPlatformBrowser(platformId)) {
+            // Cubre tanto el popup como el redirect (útil en la PWA instalada).
+            this.afAuth.authState.subscribe(user => {
+                if (user) { this.users.upsert(user).catch(console.error); }
+            });
+        }
+    }
 
-    getUser(): Observable<IUser> {
-        return this.afAuth.authState.pipe(
-        take(1),
-        filter(user => !!user),
-        map(user => user as IUser)
-);
-}
+    login(): Promise<any> {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        return this.afAuth.auth.signInWithPopup(provider).catch(error => {
+            const popupUnavailable = ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'];
+            if (popupUnavailable.indexOf(error.code) >= 0) {
+                return this.afAuth.auth.signInWithRedirect(provider);
+            }
+            throw error;
+        });
+    }
 
-    login() : Promise<void>{
-      return  this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
-        .then(result=>{
-            return this.userS.add({uid: result.user!.uid, email: result.user!.email! })
-        }).catch(console.log);
+    logout(): Promise<void> {
+        return this.afAuth.auth.signOut();
     }
 }
