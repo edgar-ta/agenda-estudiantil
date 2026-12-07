@@ -1,25 +1,36 @@
-body{
+body {
     background-color: #f1f2f4;
     color: #292d32;
 }
-.card{
+
+.card {
     background-color: #ffffff;
     color: #292d32;
 }
-.counter-pending{
+
+.counter-pending,
+.btn-danger {
     background-color: #a64b4b;
     color: #ffffff;
 }
-.counter-completed{
+
+.counter-completed {
     background-color: #4f7965;
     color: #ffffff;
 }
+
 .btn-primary,
-.fab{
+.fab {
     background-color: #343a40;
     color: #ffffff;
 }
-.site-header{
+
+.site-header,
+.site-navigation {
     background-color: #282d32;
     color: #ffffff;
+}
+
+.text-muted {
+    color: #70767c;
 }

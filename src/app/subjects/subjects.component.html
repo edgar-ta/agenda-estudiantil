@@ -1,0 +1,39 @@
+<main class="page-shell">
+    <header class="page-heading">
+        <div>
+            <h1>Materias</h1>
+            <p>Registra tus materias y sus horarios de clase.</p>
+        </div>
+    </header>
+
+    <section class="card panel" *ngIf="creating" style="margin-bottom: 24px;">
+        <h2 class="section-title" style="margin-top: 0;">Nueva materia</h2>
+        <app-subject-form submitLabel="Crear y agregar horario" [cancelable]="true"
+                          (save)="create($event)" (cancel)="creating = false"></app-subject-form>
+    </section>
+
+    <ng-container *ngIf="vm$ | async as vm">
+        <div class="card-grid">
+            <a class="card card-link subject-card" *ngFor="let item of vm"
+               [routerLink]="['/materias', item.subject.id]" [style.border-left-color]="item.subject.color">
+                <h2>{{ item.subject.name }}</h2>
+                <div class="subject-card__meta">
+                    <span *ngIf="item.subject.teacher"><i class="fa fa-user-o" aria-hidden="true"></i> {{ item.subject.teacher }}</span>
+                    <span *ngIf="item.subject.room"><i class="fa fa-map-marker" aria-hidden="true"></i> {{ item.subject.room }}</span>
+                </div>
+                <div class="subject-card__schedule">
+                    <span class="time-chip" *ngFor="let block of item.blocks">{{ dayShort(block.dayOfWeek) }} {{ block.start }}–{{ block.end }}</span>
+                    <span class="time-chip" *ngIf="!item.blocks.length">Sin horario</span>
+                </div>
+            </a>
+        </div>
+        <p class="empty-state" *ngIf="!vm.length && !creating">
+            Aún no tienes materias. <a href="" (click)="$event.preventDefault(); creating = true">Agrega la primera</a>.
+        </p>
+    </ng-container>
+
+    <button type="button" class="fab" *ngIf="!creating" (click)="creating = true"
+            aria-label="Agregar materia" title="Agregar materia">
+        <i class="fa fa-plus" aria-hidden="true"></i>
+    </button>
+</main>

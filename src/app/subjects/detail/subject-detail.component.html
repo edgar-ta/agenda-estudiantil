@@ -1,0 +1,78 @@
+<main class="page-shell" *ngIf="vm$ | async as vm">
+    <a routerLink="/materias" class="back-link"><i class="fa fa-arrow-left" aria-hidden="true"></i> Materias</a>
+
+    <p class="empty-state" *ngIf="!vm.subject">
+        Esta materia no existe o fue eliminada. <a routerLink="/materias">Volver a materias</a>
+    </p>
+
+    <ng-container *ngIf="vm.subject as subject">
+        <header class="page-heading">
+            <h1><span class="color-dot" [style.background]="subject.color"></span> {{ subject.name }}</h1>
+        </header>
+
+        <section class="card panel">
+            <app-subject-form [subject]="subject" (save)="saveSubject($event)"></app-subject-form>
+            <p class="text-muted" *ngIf="saved" role="status">Cambios guardados.</p>
+        </section>
+
+        <h2 class="section-title">Clases semanales</h2>
+        <section class="card panel">
+            <ul class="block-list" *ngIf="vm.blocks.length">
+                <li *ngFor="let block of vm.blocks">
+                    <span class="block-list__day">{{ dayLong(block.dayOfWeek) }}</span>
+                    <span class="block-list__time">{{ block.start }} – {{ block.end }}</span>
+                    <span class="block-list__term" *ngIf="block.termStart || block.termEnd">
+                        {{ block.termStart || '…' }} → {{ block.termEnd || '…' }}
+                    </span>
+                    <button type="button" class="icon-button" [style.margin-left]="(block.termStart || block.termEnd) ? null : 'auto'"
+                            (click)="removeBlock(block)" aria-label="Eliminar clase" title="Eliminar clase">
+                        <i class="fa fa-trash-o" aria-hidden="true"></i>
+                    </button>
+                </li>
+            </ul>
+            <p class="text-muted" *ngIf="!vm.blocks.length" style="margin-top: 0;">Todavía no hay clases registradas.</p>
+
+            <h3 class="section-title" style="font-size: 1rem;">Agregar clase</h3>
+            <form (ngSubmit)="addBlock()" #blockForm="ngForm">
+                <div class="form-grid">
+                    <label class="form-label">Día
+                        <select class="form-control" name="day" [(ngModel)]="newBlock.dayOfWeek">
+                            <option *ngFor="let day of days" [ngValue]="day.value">{{ day.long }}</option>
+                        </select>
+                    </label>
+                    <label class="form-label">Inicio
+                        <input type="time" class="form-control" name="start" [(ngModel)]="newBlock.start" required>
+                    </label>
+                    <label class="form-label">Fin
+                        <input type="time" class="form-control" name="end" [(ngModel)]="newBlock.end" required>
+                    </label>
+                </div>
+                <div class="form-grid">
+                    <label class="form-label">Inicio del periodo <span>(opcional)</span>
+                        <input type="date" class="form-control" name="termStart" [(ngModel)]="termStart">
+                    </label>
+                    <label class="form-label">Fin del periodo <span>(opcional)</span>
+                        <input type="date" class="form-control" name="termEnd" [(ngModel)]="termEnd">
+                    </label>
+                </div>
+                <p class="form-error" *ngIf="blockError">{{ blockError }}</p>
+                <p class="form-warning" *ngIf="overlapWarning(vm.allBlocks) as warning">
+                    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ warning }}
+                </p>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" [disabled]="!blockForm.valid">
+                        <i class="fa fa-plus" aria-hidden="true"></i> Agregar clase
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <h2 class="section-title">Zona de peligro</h2>
+        <section class="card panel form-actions form-actions--split" style="align-items: center;">
+            <span class="text-muted">Eliminar la materia borra también sus clases. Las tareas quedan "Sin materia".</span>
+            <button type="button" class="btn btn-danger" (click)="removeSubject(subject)">
+                <i class="fa fa-trash-o" aria-hidden="true"></i> Eliminar materia
+            </button>
+        </section>
+    </ng-container>
+</main>

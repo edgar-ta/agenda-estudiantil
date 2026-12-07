@@ -18,11 +18,17 @@ import { ClassesService } from './services/classes.service';
 import { TasksService } from './services/tasks.service';
 import { AppComponent } from './base/app.component';
 import { LoginComponent } from './login/login.component';
+import { SubjectFormComponent } from './shared/subject-form.component';
+import { SubjectsComponent } from './subjects/subjects.component';
+import { SubjectDetailComponent } from './subjects/detail/subject-detail.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-    LoginComponent
+    LoginComponent,
+    SubjectFormComponent,
+    SubjectsComponent,
+    SubjectDetailComponent
   ],
   imports: [
     BrowserModule.withServerTransition({ appId: 'agenda-estudiantil' }),
