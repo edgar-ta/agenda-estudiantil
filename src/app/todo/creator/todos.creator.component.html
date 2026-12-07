@@ -1,0 +1,37 @@
+<section class="todo-composer">
+    <form *ngIf="formOpen" id="todo-form" #todoForm="ngForm" class="todo-composer__panel" (ngSubmit)="save()">
+        <div class="todo-composer__heading">
+            <h2>Nueva tarea</h2>
+            <button type="button" class="icon-button" aria-label="Cerrar formulario" (click)="toggleForm()">
+                <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <label for="todo-content">Tarea</label>
+        <input id="todo-content" name="content" type="text" [(ngModel)]="todo.content"
+            placeholder="¿Qué tienes que hacer?" class="form-control" required minlength="3">
+
+        <label for="todo-description">Detalles <span>(opcional)</span></label>
+        <textarea id="todo-description" name="description" [(ngModel)]="todo.description"
+            placeholder="Añade información adicional" class="form-control"></textarea>
+
+        <div class="date-time-picker">
+            <label for="todo-deadline">Fecha límite <span>(opcional)</span></label>
+            <input id="todo-deadline" name="deadline" type="text" [owlDateTime]="dt"
+                [owlDateTimeTrigger]="dt" class="form-control" [(ngModel)]="todo.deadline">
+            <owl-date-time #dt></owl-date-time>
+        </div>
+
+        <p class="form-error" *ngIf="errorMessage" role="alert">{{errorMessage}}</p>
+        <button type="submit" class="btn btn-primary full-width"
+            [disabled]="!todoForm.valid || !todo.content.trim()">
+            Guardar tarea
+        </button>
+    </form>
+
+    <button type="button" class="fab" [attr.aria-expanded]="formOpen"
+        aria-controls="todo-form" [attr.aria-label]="formOpen ? 'Cerrar formulario' : 'Agregar tarea'"
+        (click)="toggleForm()">
+        <i class="fa" [class.fa-plus]="!formOpen" [class.fa-times]="formOpen" aria-hidden="true"></i>
+    </button>
+</section>

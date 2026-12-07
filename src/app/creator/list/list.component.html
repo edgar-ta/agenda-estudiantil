@@ -1,0 +1,14 @@
+<main class="page-shell">
+    <header class="page-heading">
+        <h1>Tareas</h1>
+        <p>Desliza una tarea hacia la izquierda para marcarla como completada.</p>
+    </header>
+
+    <todo-creator [id]="listId"></todo-creator>
+
+    <div [@enterState]="(todos | async)?.length">
+        <todo-card *ngFor="let todo of todos | async; trackBy:trackTodoObjects"
+            [todo]="todo" [listId]="listId">
+        </todo-card>
+    </div>
+</main>
