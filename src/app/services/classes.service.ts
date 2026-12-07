@@ -19,6 +19,13 @@ export class ClassesService extends UserCollectionService<IClassBlock> {
         });
     }
 
+    /** Primera clase que se empalma con el rango dado (mismo día). */
+    static findOverlap(blocks: IClassBlock[], dayOfWeek: number, start: string, end: string): IClassBlock | undefined {
+        if (!start || !end) { return undefined; }
+        return blocks.find(b => b.dayOfWeek === dayOfWeek
+            && minutesOf(b.start) < minutesOf(end) && minutesOf(start) < minutesOf(b.end));
+    }
+
     static sort(blocks: IClassBlock[]): IClassBlock[] {
         return blocks.slice().sort((a, b) =>
             a.dayOfWeek - b.dayOfWeek || minutesOf(a.start) - minutesOf(b.start));

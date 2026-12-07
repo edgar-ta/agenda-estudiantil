@@ -23,7 +23,7 @@ export class SubjectDetailComponent implements OnDestroy {
 
     days = DAYS;
     vm$: Observable<DetailVm>;
-    newBlock = { dayOfWeek: 1, start: '07:00', end: '09:00' };
+    newBlock = SubjectDetailComponent.emptyBlock();
     termStart = '';
     termEnd = '';
     blockError = '';
@@ -87,14 +87,23 @@ export class SubjectDetailComponent implements OnDestroy {
             termStart: this.termStart || null,
             termEnd: this.termEnd || null
         });
+        this.resetBlockForm();
+    }
+
+    private resetBlockForm(): void {
+        this.newBlock = SubjectDetailComponent.emptyBlock();
+        this.termStart = '';
+        this.termEnd = '';
+    }
+
+    private static emptyBlock() {
+        return { dayOfWeek: 1, start: '07:00', end: '09:00' };
     }
 
     /** Aviso (no bloqueante) si el nuevo bloque se encima con otra clase. */
     overlapWarning(allBlocks: IClassBlock[]): string {
         const { dayOfWeek, start, end } = this.newBlock;
-        if (!start || !end) { return ''; }
-        const clash = allBlocks.find(b => b.dayOfWeek === dayOfWeek
-            && minutesOf(b.start) < minutesOf(end) && minutesOf(start) < minutesOf(b.end));
+        const clash = ClassesService.findOverlap(allBlocks, dayOfWeek, start, end);
         if (!clash) { return ''; }
         const name = this.subjectNames[clash.subjectId] || 'otra materia';
         return `Se empalma con ${name} (${clash.start}–${clash.end}).`;
