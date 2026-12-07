@@ -18,6 +18,9 @@ import { ClassesService } from './services/classes.service';
 import { TasksService } from './services/tasks.service';
 import { AppComponent } from './base/app.component';
 import { LoginComponent } from './login/login.component';
+import { TaskRowComponent } from './shared/task-row.component';
+import { TodayComponent } from './today/today.component';
+import { ScheduleComponent } from './schedule/schedule.component';
 import { SubjectFormComponent } from './shared/subject-form.component';
 import { SubjectsComponent } from './subjects/subjects.component';
 import { SubjectDetailComponent } from './subjects/detail/subject-detail.component';
@@ -27,6 +30,9 @@ import { SubjectDetailComponent } from './subjects/detail/subject-detail.compone
     AppComponent,
     LoginComponent,
     SubjectFormComponent,
+    TaskRowComponent,
+    TodayComponent,
+    ScheduleComponent,
     SubjectsComponent,
     SubjectDetailComponent
   ],

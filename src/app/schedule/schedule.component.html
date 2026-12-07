@@ -1,0 +1,59 @@
+<main class="page-shell page-shell--wide" *ngIf="vm$ | async as vm">
+    <header class="page-heading">
+        <div>
+            <h1>Horario</h1>
+            <p>{{ vm.rangeLabel }}</p>
+        </div>
+        <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Días visibles">
+                <button type="button" [class.is-selected]="vm.weekdaysOnly" (click)="setWeekdaysOnly(true)">L – V</button>
+                <button type="button" [class.is-selected]="!vm.weekdaysOnly" (click)="setWeekdaysOnly(false)">L – D</button>
+            </div>
+            <div class="toolbar__nav">
+                <button type="button" class="icon-button" (click)="moveWeek(-1)" aria-label="Semana anterior">
+                    <i class="fa fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="goToday()">Hoy</button>
+                <button type="button" class="icon-button" (click)="moveWeek(1)" aria-label="Semana siguiente">
+                    <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <p class="empty-state" *ngIf="!vm.hasClasses">
+        No hay clases registradas. <a routerLink="/materias">Agrega materias y sus horarios</a>.
+    </p>
+
+    <div class="week-scroll card">
+        <div class="week" [style.grid-template-columns]="vm.columns">
+            <div class="week__corner"></div>
+            <a class="week__day-header" *ngFor="let day of vm.days" [class.is-today]="day.isToday"
+               [routerLink]="['/']" [queryParams]="{ fecha: day.iso }" [attr.aria-label]="'Ver ' + day.long">
+                <span class="week__day-name">{{ day.short }}</span>
+                <span class="week__day-number">{{ day.number }}</span>
+                <span class="week__due" *ngIf="day.dueCount" [attr.title]="day.dueCount + ' entrega(s)'">
+                    <i class="fa fa-flag" aria-hidden="true"></i> {{ day.dueCount }}
+                </span>
+            </a>
+
+            <div class="week__hours" [style.height.px]="vm.height">
+                <span class="week__hour" *ngFor="let hour of vm.hours" [style.top.px]="hour.top">{{ hour.label }}</span>
+            </div>
+            <div class="week__column" *ngFor="let day of vm.days" [class.is-today]="day.isToday" [style.height.px]="vm.height">
+                <span class="week__line" *ngFor="let hour of vm.hours" [style.top.px]="hour.top"></span>
+                <a class="week__block" *ngFor="let item of day.blocks"
+                   [routerLink]="['/materias', item.block.subjectId]"
+                   [style.top.px]="item.top" [style.height.px]="item.height"
+                   [style.left.%]="item.left" [style.width.%]="item.width"
+                   [style.background]="item.subject?.color || '#343a40'"
+                   [attr.title]="(item.subject?.name || 'Materia') + ' ' + item.block.start + '–' + item.block.end">
+                    <strong>{{ item.subject?.name || 'Materia eliminada' }}</strong>
+                    <span>{{ item.block.start }}–{{ item.block.end }}</span>
+                    <span *ngIf="item.subject?.room">{{ item.subject.room }}</span>
+                </a>
+                <span class="week__now" *ngIf="day.isToday && vm.nowTop !== null" [style.top.px]="vm.nowTop"></span>
+            </div>
+        </div>
+    </div>
+</main>

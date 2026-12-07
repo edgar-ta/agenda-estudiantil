@@ -1,0 +1,60 @@
+<main class="page-shell" *ngIf="vm$ | async as vm">
+    <header class="page-heading">
+        <div>
+            <h1>{{ vm.title }}</h1>
+            <p>{{ vm.subtitle }}</p>
+        </div>
+        <div class="toolbar__nav">
+            <button type="button" class="icon-button" (click)="go(vm.prev)" aria-label="Día anterior">
+                <i class="fa fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="go(null)" [disabled]="vm.isToday">Hoy</button>
+            <button type="button" class="icon-button" (click)="go(vm.next)" aria-label="Día siguiente">
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+            </button>
+            <a routerLink="/horario" class="btn btn-secondary btn-sm">
+                <i class="fa fa-calendar" aria-hidden="true"></i> Semana
+            </a>
+        </div>
+    </header>
+
+    <h2 class="section-title">Clases</h2>
+    <ul class="timeline" *ngIf="vm.classes.length">
+        <li class="timeline__item" *ngFor="let item of vm.classes">
+            <span class="timeline__time">{{ item.block.start }}<br>{{ item.block.end }}</span>
+            <a class="card timeline__card" [routerLink]="['/materias', item.block.subjectId]"
+               [style.border-left-color]="item.subject?.color"
+               [class.is-past]="item.status === 'past'" [class.is-current]="item.status === 'current'">
+                <h3>
+                    {{ item.subject?.name || 'Materia eliminada' }}
+                    <span class="status-tag" *ngIf="item.status === 'current'">En curso</span>
+                </h3>
+                <span class="subject-card__meta">
+                    <span *ngIf="item.subject?.room"><i class="fa fa-map-marker" aria-hidden="true"></i> {{ item.subject.room }}</span>
+                    <span *ngIf="item.subject?.teacher"><i class="fa fa-user-o" aria-hidden="true"></i> {{ item.subject.teacher }}</span>
+                </span>
+            </a>
+        </li>
+    </ul>
+    <p class="empty-state" *ngIf="!vm.classes.length">Sin clases este día.</p>
+
+    <ng-container *ngIf="vm.overdue.length">
+        <h2 class="section-title">Atrasadas</h2>
+        <div class="task-list">
+            <app-task-row *ngFor="let task of vm.overdue" [task]="task" [subject]="vm.subjectById[task.subjectId]"></app-task-row>
+        </div>
+    </ng-container>
+
+    <h2 class="section-title">Entregas {{ vm.isToday ? 'de hoy' : 'del día' }}</h2>
+    <div class="task-list" *ngIf="vm.due.length">
+        <app-task-row *ngFor="let task of vm.due" [task]="task" [subject]="vm.subjectById[task.subjectId]"></app-task-row>
+    </div>
+    <p class="empty-state" *ngIf="!vm.due.length">Nada que entregar. <a routerLink="/tareas">Ver todas las tareas</a></p>
+
+    <ng-container *ngIf="vm.upcoming.length">
+        <h2 class="section-title">Próximos 7 días</h2>
+        <div class="task-list">
+            <app-task-row *ngFor="let task of vm.upcoming" [task]="task" [subject]="vm.subjectById[task.subjectId]"></app-task-row>
+        </div>
+    </ng-container>
+</main>

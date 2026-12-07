@@ -2,4 +2,6 @@
 @import './styles/colors.css';
 @import './styles/layout.css';
 @import './styles/subjects.css';
+@import './styles/schedule.css';
+@import './styles/tasks.css';
 @import '~font-awesome/css/font-awesome.min.css';
