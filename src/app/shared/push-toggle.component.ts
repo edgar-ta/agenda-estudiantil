@@ -15,13 +15,13 @@ const HINTS: { [state: string]: string } = {
     selector: 'app-push-toggle',
     template: `
     <ng-container *ngIf="messaging.state$ | async as state">
-        <button type="button" [class]="variant === 'button' ? 'btn btn-primary' : 'nav-logout'"
+        <button type="button" [class]="variant === 'button' ? (state === 'on' ? 'btn btn-secondary' : 'btn btn-primary') : 'nav-logout'"
                 (click)="toggle(state)" [disabled]="state === 'busy'"
                 [attr.title]="hint(state)" [attr.aria-label]="hint(state)">
             <i class="fa" [class.fa-bell]="state === 'on'" [class.fa-bell-o]="state === 'off' || state === 'busy'"
                [class.fa-bell-slash-o]="state === 'unsupported' || state === 'blocked' || state === 'misconfigured'"
                aria-hidden="true"></i>
-            <span *ngIf="variant === 'button'">Activar recordatorios</span>
+            <span *ngIf="variant === 'button'">{{ state === 'on' ? 'Desactivar' : 'Activar recordatorios' }}</span>
         </button>
     </ng-container>`
 })

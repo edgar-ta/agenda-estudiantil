@@ -4,6 +4,10 @@ export interface ISubject {
     teacher: string;
     room: string;
     color: string;
+    /** Minutos de anticipación para sus clases; null/ausente = configuración general. */
+    classReminder?: number | null;
+    /** false = sin avisos para las clases de esta materia. */
+    remindersEnabled?: boolean;
 }
 
 export const SUBJECT_COLORS = [

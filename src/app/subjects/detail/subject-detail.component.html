@@ -67,6 +67,24 @@
             </form>
         </section>
 
+        <h2 class="section-title">Recordatorios de clases</h2>
+        <section class="card panel">
+            <label class="reminder-toggle">
+                <input type="checkbox" [checked]="subject.remindersEnabled !== false"
+                       (change)="setReminders({ remindersEnabled: subject.remindersEnabled === false })">
+                Recibir avisos antes de las clases de esta materia
+            </label>
+            <div class="reminder-body" *ngIf="subject.remindersEnabled !== false">
+                <label class="form-label">Anticipación
+                    <select class="form-control" [ngModel]="subject.classReminder || null"
+                            (ngModelChange)="setReminders({ classReminder: $event })" style="max-width: 320px;">
+                        <option [ngValue]="null">General ({{ vm.globalClassLabel }})</option>
+                        <option *ngFor="let option of classOptions" [ngValue]="option.value">{{ option.label }}</option>
+                    </select>
+                </label>
+            </div>
+        </section>
+
         <h2 class="section-title">Zona de peligro</h2>
         <section class="card panel form-actions form-actions--split" style="align-items: center;">
             <span class="text-muted">Eliminar la materia borra también sus clases. Las tareas quedan "Sin materia".</span>

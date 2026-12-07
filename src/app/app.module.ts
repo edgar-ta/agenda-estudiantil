@@ -18,6 +18,7 @@ import { SubjectsService } from './services/subjects.service';
 import { ClassesService } from './services/classes.service';
 import { TasksService } from './services/tasks.service';
 import { MessagingService } from './services/messaging.service';
+import { SettingsService } from './services/settings.service';
 import { PushToggleComponent } from './shared/push-toggle.component';
 import { AppComponent } from './base/app.component';
 import { LoginComponent } from './login/login.component';
@@ -28,6 +29,8 @@ import { ClassDialogComponent } from './schedule/class-dialog.component';
 import { TaskFormComponent } from './shared/task-form.component';
 import { TasksComponent } from './tasks/tasks.component';
 import { TaskDetailComponent } from './tasks/detail/task-detail.component';
+import { SettingsComponent } from './settings/settings.component';
+import { LeadCheckboxesComponent } from './shared/lead-checkboxes.component';
 import { SubjectFormComponent } from './shared/subject-form.component';
 import { SubjectsComponent } from './subjects/subjects.component';
 import { SubjectDetailComponent } from './subjects/detail/subject-detail.component';
@@ -38,6 +41,8 @@ import { SubjectDetailComponent } from './subjects/detail/subject-detail.compone
     LoginComponent,
     SubjectFormComponent,
     TaskRowComponent,
+    SettingsComponent,
+    LeadCheckboxesComponent,
     PushToggleComponent,
     TaskFormComponent,
     TasksComponent,
@@ -63,7 +68,7 @@ import { SubjectDetailComponent } from './subjects/detail/subject-detail.compone
     { provide: EnablePersistenceToken, useFactory: isPlatformBrowser, deps: [PLATFORM_ID] },
     // timestampsInSnapshots ya es el comportamiento por defecto en Firebase 5.8+.
     { provide: FirestoreSettingsToken, useValue: {} },
-    AuthService, AuthGuards, UserService, SubjectsService, ClassesService, TasksService, MessagingService],
+    AuthService, AuthGuards, UserService, SubjectsService, ClassesService, TasksService, MessagingService, SettingsService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

@@ -7,12 +7,15 @@ import { ClassesService } from '../../services/classes.service';
 import { ISubject } from '../../structures/subject';
 import { IClassBlock } from '../../structures/class-block';
 import { DAYS, minutesOf } from '../../shared/dates';
+import { SettingsService } from '../../services/settings.service';
+import { CLASS_LEAD_OPTIONS, describeClassLead } from '../../structures/settings';
 
 interface DetailVm {
     subject?: ISubject;
     blocks: IClassBlock[];
     allBlocks: IClassBlock[];
     subjects: ISubject[];
+    globalClassLabel: string;
 }
 
 @Component({
@@ -22,6 +25,7 @@ interface DetailVm {
 export class SubjectDetailComponent implements OnDestroy {
 
     days = DAYS;
+    classOptions = CLASS_LEAD_OPTIONS;
     vm$: Observable<DetailVm>;
     newBlock = SubjectDetailComponent.emptyBlock();
     termStart = '';
@@ -36,11 +40,12 @@ export class SubjectDetailComponent implements OnDestroy {
     constructor(route: ActivatedRoute,
                 private router: Router,
                 private subjects: SubjectsService,
-                private classes: ClassesService) {
+                private classes: ClassesService,
+                settings: SettingsService) {
         this.vm$ = route.paramMap.pipe(
             map(params => this.subjectId = params.get('id') || ''),
-            switchMap(id => combineLatest(subjects.items$, classes.items$).pipe(
-                map(([subjectList, blocks]) => {
+            switchMap(id => combineLatest(subjects.items$, classes.items$, settings.settings$).pipe(
+                map(([subjectList, blocks, reminderSettings]) => {
                     this.subjectNames = {};
                     subjectList.forEach(s => this.subjectNames[s.id!] = s.name);
                     const allBlocks = ClassesService.sort(blocks);
@@ -48,7 +53,8 @@ export class SubjectDetailComponent implements OnDestroy {
                         subject: subjectList.find(s => s.id === id),
                         blocks: allBlocks.filter(b => b.subjectId === id),
                         allBlocks,
-                        subjects: subjectList
+                        subjects: subjectList,
+                        globalClassLabel: describeClassLead(reminderSettings.classLead)
                     };
                 })
             ))
@@ -107,6 +113,10 @@ export class SubjectDetailComponent implements OnDestroy {
         if (!clash) { return ''; }
         const name = this.subjectNames[clash.subjectId] || 'otra materia';
         return `Se empalma con ${name} (${clash.start}–${clash.end}).`;
+    }
+
+    setReminders(changes: Partial<ISubject>): void {
+        this.subjects.update(this.subjectId, changes);
     }
 
     removeBlock(block: IClassBlock): void {

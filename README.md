@@ -4,10 +4,10 @@ PWA para estudiantes: horario de clases semanal, tareas con checklist de pendien
 recordatorios push con Firebase Cloud Messaging.
 
 - **Hoy** (`/`): clases del día en línea de tiempo, entregas del día, atrasadas y próximos 7 días (`?fecha=YYYY-MM-DD` para otro día).
-- **Horario** (`/horario`): vista semanal L–V o L–D, con navegación entre semanas.
+- **Horario** (`/horario`): vista semanal L–V o L–D, con navegación entre semanas. Arrastra (o toca) un espacio libre para crear una clase y asignarla a una materia existente o nueva.
 - **Materias** (`/materias`): materias con color, profesor y salón, y sus bloques semanales con periodo de vigencia.
-- **Tareas** (`/tareas`): filtros por estado y materia; detalle con checklist y barra de progreso.
-- **Recordatorios**: 15 min antes de cada clase y 24 h antes de cada entrega.
+- **Tareas** (`/tareas`): filtros por estado y materia; detalle editable desde su encabezado, checklist y barra de progreso.
+- **Recordatorios** (`/ajustes`): tareas 2 días, 1 día, 3 h, 1 h, 30, 15 o 5 min antes (varios a la vez); clases 10 o 5 min antes. Cada tarea y cada materia puede usar la configuración general, personalizarla o desactivar sus avisos.
 - **Offline**: la app abre sin conexión (service worker) y se puede leer y editar; Firestore sincroniza al volver la red.
 
 ## Stack
@@ -17,7 +17,7 @@ recordatorios push con Firebase Cloud Messaging.
 | App | Angular 7.1 + Angular Universal (SSR con Express), angularfire2 5 / Firebase 5 |
 | PWA | `@angular/service-worker` + `src/sw.js` (SW combinado: ngsw + FCM) |
 | Push | SDK compat de Firebase 10 cargado desde la CDN (página y SW) |
-| Backend | Cloud Functions (Node 24) programada cada 5 min, Firestore |
+| Backend | Cloud Functions (Node 24) programada cada 2 min, Firestore |
 
 ## Configuración de Firebase (una sola vez)
 
@@ -64,17 +64,20 @@ Para probar la PWA y las notificaciones usa `build:ssr` + `serve:ssr` (los servi
 2. En Firestore, copia un token de `users/{uid}.fcmTokens`.
 3. Envía un mensaje **solo con `data`** (`title`, `body`, `url`), por ejemplo con la Admin SDK
    o desde Google Cloud > Cloud Scheduler > *Forzar ejecución* del job de `sendReminders`
-   teniendo una clase que empiece en los próximos 15 minutos.
+   teniendo una clase que empiece en los próximos 10 minutos.
 
 ## Modelo de datos (Firestore)
 
 ```
-users/{uid}                 { uid, email, name, fcmTokens: string[] }
-users/{uid}/subjects/{id}   { name, teacher, room, color }
+users/{uid}                 { uid, email, name, fcmTokens: string[],
+                              settings: { taskLeads: number[] (min), classLead: 5|10 } }
+users/{uid}/subjects/{id}   { name, teacher, room, color, classReminder: 5|10|null, remindersEnabled }
 users/{uid}/classes/{id}    { subjectId, dayOfWeek (1=lun…7=dom), start "HH:mm", end "HH:mm",
                               termStart "YYYY-MM-DD"|null, termEnd|null, lastNotifiedDate? }
 users/{uid}/tasks/{id}      { subjectId|null, title, description, dueDate, priority (alta|media|baja),
-                              done, items: [{ text, done }], reminderSent, createdAt }
+                              done, items: [{ text, done }], createdAt,
+                              reminders: number[]|null (null = ajustes), remindersEnabled,
+                              sentReminders: number[] (los escribe la función) }
 ```
 
 Las reglas (`firestore.rules`) solo permiten a cada usuario leer y escribir su propio árbol `users/{uid}`.

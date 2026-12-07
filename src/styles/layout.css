@@ -528,3 +528,67 @@ textarea.form-control {
         transform: translateY(0);
     }
 }
+
+/* ---------- Ajustes de recordatorios ---------- */
+.nav-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.nav-icon-link.is-active {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.lead-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 4px 16px;
+}
+
+.lead-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px;
+    cursor: pointer;
+}
+
+.lead-option input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #343a40;
+}
+
+.lead-option__sent {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e4efe9;
+    color: #4f7965;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.reminder-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reminder-toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: #343a40;
+}
+
+.reminder-body {
+    margin-top: 14px;
+}
+
+.reminder-body .segmented {
+    margin-bottom: 12px;
+}

@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest, Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { SubjectsService } from '../../services/subjects.service';
+import { SettingsService } from '../../services/settings.service';
+import { describeTaskLeads } from '../../structures/settings';
 import { TasksService } from '../../services/tasks.service';
 import { ITask, Priority, PRIORITIES, taskProgress } from '../../structures/task';
 import { formatDate, fromNow } from '../../shared/dates';
@@ -26,15 +28,18 @@ export class TaskDetailComponent implements OnDestroy {
     constructor(route: ActivatedRoute,
                 private router: Router,
                 subjects: SubjectsService,
+                settings: SettingsService,
                 private tasks: TasksService) {
         this.vm$ = route.paramMap.pipe(
             map(params => this.taskId = params.get('id') || ''),
-            switchMap(id => combineLatest(tasks.get(id), subjects.items$)),
-            map(([task, subjectList]) => {
+            switchMap(id => combineLatest(tasks.get(id), subjects.items$, settings.settings$)),
+            map(([task, subjectList, reminderSettings]) => {
                 if (!task) { return { task: null, subjects: subjectList }; }
                 const doneItems = task.items.filter(i => i.done).length;
                 return {
                     task,
+                    settings: reminderSettings,
+                    globalLeadsLabel: describeTaskLeads(reminderSettings.taskLeads),
                     subjects: subjectList,
                     subject: subjectList.find(s => s.id === task.subjectId),
                     dueLabel: `${formatDate(task.dueDate, 'dddd D [de] MMMM, HH:mm')} (${fromNow(task.dueDate)})`,
@@ -109,6 +114,23 @@ export class TaskDetailComponent implements OnDestroy {
         this.saved = true;
         clearTimeout(this.savedTimer);
         this.savedTimer = setTimeout(() => this.saved = false, 2500);
+    }
+
+    setRemindersEnabled(enabled: boolean): void {
+        this.tasks.update(this.taskId, { remindersEnabled: enabled });
+    }
+
+    useGlobalReminders(): void {
+        this.tasks.update(this.taskId, { reminders: null });
+    }
+
+    /** Al personalizar se parte de la configuración general. */
+    customizeReminders(globalLeads: number[]): void {
+        this.tasks.update(this.taskId, { reminders: globalLeads.slice() });
+    }
+
+    setReminders(leads: number[]): void {
+        this.tasks.update(this.taskId, { reminders: leads });
     }
 
     remove(task: ITask): void {

@@ -20,8 +20,11 @@ export interface ITask {
     priority: Priority;
     done: boolean;
     items: IChecklistItem[];
-    /** Lo escribe la Cloud Function; se reinicia al cambiar la fecha de entrega. */
-    reminderSent: boolean;
+    /** Anticipaciones en minutos; null = usar la configuración general. */
+    reminders: number[] | null;
+    remindersEnabled: boolean;
+    /** Anticipaciones ya avisadas (las escribe la Cloud Function; se reinicia al cambiar la entrega). */
+    sentReminders: number[];
     createdAt?: Date;
 }
 

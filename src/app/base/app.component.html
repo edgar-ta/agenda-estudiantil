@@ -20,6 +20,9 @@
             </div>
             <div class="site-actions">
                 <app-push-toggle [uid]="user.uid"></app-push-toggle>
+                <a routerLink="/ajustes" class="nav-logout nav-icon-link" routerLinkActive="is-active" aria-label="Ajustes" title="Ajustes">
+                    <i class="fa fa-cog" aria-hidden="true"></i>
+                </a>
                 <button type="button" class="nav-logout" (click)="logout(user.uid)" aria-label="Cerrar sesión" title="Cerrar sesión">
                     <i class="fa fa-sign-out" aria-hidden="true"></i>
                 </button>

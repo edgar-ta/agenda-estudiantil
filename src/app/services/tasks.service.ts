@@ -15,14 +15,16 @@ export class TasksService extends UserCollectionService<ITask> {
             ...task,
             done: false,
             items: [],
-            reminderSent: false,
+            reminders: null,
+            remindersEnabled: true,
+            sentReminders: [],
             createdAt: new Date()
         });
     }
 
-    /** Si cambia la fecha de entrega, el recordatorio vuelve a quedar pendiente. */
+    /** Si cambia la fecha de entrega, los recordatorios vuelven a quedar pendientes. */
     update(id: string, changes: Partial<ITask>): void {
-        if (changes.dueDate) { changes = { ...changes, reminderSent: false }; }
+        if (changes.dueDate) { changes = { ...changes, sentReminders: [] }; }
         super.update(id, changes);
     }
 
@@ -31,6 +33,9 @@ export class TasksService extends UserCollectionService<ITask> {
             ...data,
             id,
             items: data.items || [],
+            reminders: Array.isArray(data.reminders) ? data.reminders : null,
+            remindersEnabled: data.remindersEnabled !== false,
+            sentReminders: data.sentReminders || [],
             dueDate: data.dueDate && data.dueDate.toDate ? data.dueDate.toDate() : data.dueDate,
             createdAt: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate() : data.createdAt
         };

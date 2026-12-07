@@ -97,6 +97,28 @@
             </p>
         </section>
 
+        <h2 class="section-title">Recordatorios</h2>
+        <section class="card panel">
+            <label class="reminder-toggle">
+                <input type="checkbox" [checked]="task.remindersEnabled" (change)="setRemindersEnabled(!task.remindersEnabled)">
+                Recibir recordatorios de esta tarea
+            </label>
+            <div class="reminder-body" *ngIf="task.remindersEnabled">
+                <div class="segmented" role="radiogroup" aria-label="Origen de la configuración">
+                    <button type="button" role="radio" [attr.aria-checked]="task.reminders === null"
+                            [class.is-selected]="task.reminders === null" (click)="useGlobalReminders()">General</button>
+                    <button type="button" role="radio" [attr.aria-checked]="task.reminders !== null"
+                            [class.is-selected]="task.reminders !== null" (click)="customizeReminders(vm.settings.taskLeads)">Personalizada</button>
+                </div>
+                <p class="text-muted" *ngIf="task.reminders === null" style="margin: 0;">
+                    Según <a routerLink="/ajustes">Ajustes</a>: {{ vm.globalLeadsLabel }}.
+                </p>
+                <app-lead-checkboxes *ngIf="task.reminders !== null" [selected]="task.reminders" [sent]="task.sentReminders"
+                                     label="Anticipación de los avisos de esta tarea"
+                                     (selectedChange)="setReminders($event)"></app-lead-checkboxes>
+            </div>
+        </section>
+
         <h2 class="section-title">Zona de peligro</h2>
         <section class="card panel form-actions form-actions--split" style="align-items: center;">
             <span class="text-muted">Eliminar la tarea borra también sus pendientes.</span>

@@ -7,19 +7,25 @@ import { getMessaging } from 'firebase-admin/messaging';
 initializeApp();
 const db = getFirestore();
 
-/** Valores fijos acordados: 15 min antes de cada clase y 24 h antes de cada entrega. */
 const TIME_ZONE = 'America/Mexico_City';
-const CLASS_LEAD_MINUTES = 15;
-const TASK_LEAD_HOURS = 24;
+
+/**
+ * Anticipaciones en minutos. Valores por defecto = src/app/structures/settings.ts.
+ * Cada usuario las cambia en users/{uid}.settings; cada materia o tarea puede sobrescribirlas.
+ */
+const DEFAULT_CLASS_LEAD = 10;
+const DEFAULT_TASK_LEADS = [1440];
+const MAX_CLASS_LEAD = 10;      // opciones: 10 o 5 min
+const MAX_TASK_LEAD = 2 * 1440; // opción más lejana: 2 días
 
 type ReminderData = { title: string, body: string, url: string, tag: string };
 
 /**
- * Cada 5 minutos revisa clases próximas y entregas cercanas y envía recordatorios.
+ * Cada 2 minutos revisa clases próximas y entregas cercanas y envía recordatorios.
  * Requiere los índices de firestore.indexes.json (consultas collectionGroup).
  */
 export const sendReminders = onSchedule(
-    { schedule: 'every 5 minutes', timeZone: TIME_ZONE, retryCount: 0, timeoutSeconds: 120 },
+    { schedule: 'every 2 minutes', timeZone: TIME_ZONE, retryCount: 0, timeoutSeconds: 120 },
     async () => {
         const now = new Date();
         const ctx = new RunContext();
@@ -29,12 +35,12 @@ export const sendReminders = onSchedule(
 );
 
 // ---------------------------------------------------------------------------
-// Clases: las que empiezan dentro de los próximos CLASS_LEAD_MINUTES minutos.
+// Clases: se avisa cuando faltan <= N minutos (N de la materia o de los ajustes).
 // `lastNotifiedDate` evita repetir el aviso aunque el scheduler se retrase o adelante.
 // ---------------------------------------------------------------------------
 async function classReminders(now: Date, ctx: RunContext): Promise<number> {
     const local = localParts(now);
-    const windowEnd = Math.min(local.minutes + CLASS_LEAD_MINUTES, 23 * 60 + 59);
+    const windowEnd = Math.min(local.minutes + MAX_CLASS_LEAD, 23 * 60 + 59);
 
     const snapshot = await db.collectionGroup('classes')
         .where('dayOfWeek', '==', local.dayOfWeek)
@@ -42,54 +48,71 @@ async function classReminders(now: Date, ctx: RunContext): Promise<number> {
         .where('start', '<=', hhmm(windowEnd))
         .get();
 
-    const due = snapshot.docs.filter(doc => {
+    const candidates = snapshot.docs.filter(doc => {
         const c = doc.data();
         return c.lastNotifiedDate !== local.isoDate
             && (!c.termStart || c.termStart <= local.isoDate)
             && (!c.termEnd || c.termEnd >= local.isoDate);
     });
 
-    await settle(due.map(async doc => {
+    let notified = 0;
+    await settle(candidates.map(async doc => {
         const c = doc.data();
         const uid = ownerOf(doc);
         const subject = await ctx.subject(uid, c.subjectId);
+        if (subject && subject.remindersEnabled === false) { return; }
+
+        const lead: number = (subject && subject.classReminder) || (await ctx.settings(uid)).classLead;
         const minutesLeft = toMinutes(c.start) - local.minutes;
+        if (minutesLeft > lead) { return; } // todavía no toca; se revisará en la siguiente ejecución
         const name = subject ? subject.name : 'Tu clase';
 
+        notified++;
         await doc.ref.update({ lastNotifiedDate: local.isoDate });
         await ctx.send(uid, {
             title: minutesLeft <= 0 ? `${name} empieza ahora` : `${name} empieza en ${minutesLeft} min`,
             body: [`${c.start}–${c.end}`, subject && subject.room ? `Salón ${subject.room}` : ''].filter(Boolean).join(' · '),
             url: '/',
             tag: `class-${doc.id}-${local.isoDate}`
-        }, CLASS_LEAD_MINUTES * 60);
+        }, MAX_CLASS_LEAD * 60);
     }));
-    return due.length;
+    return notified;
 }
 
 // ---------------------------------------------------------------------------
-// Tareas: pendientes que vencen dentro de TASK_LEAD_HOURS horas, una sola vez.
-// El cliente reinicia `reminderSent` cuando cambia la fecha de entrega.
+// Tareas: una o varias anticipaciones (de la tarea o de los ajustes). Cada anticipación
+// se avisa una sola vez (`sentReminders`); si en una ejecución se alcanzan varias, se envía
+// un único aviso. El cliente reinicia `sentReminders` cuando cambia la fecha de entrega.
 // ---------------------------------------------------------------------------
 async function taskReminders(now: Date, ctx: RunContext): Promise<number> {
-    const limit = new Date(now.getTime() + TASK_LEAD_HOURS * 3600 * 1000);
+    const limit = new Date(now.getTime() + MAX_TASK_LEAD * 60 * 1000);
 
     const snapshot = await db.collectionGroup('tasks')
         .where('done', '==', false)
-        .where('reminderSent', '==', false)
         .where('dueDate', '>', Timestamp.fromDate(now))
         .where('dueDate', '<=', Timestamp.fromDate(limit))
         .get();
 
+    let notified = 0;
     await settle(snapshot.docs.map(async doc => {
         const t = doc.data();
+        if (t.remindersEnabled === false) { return; }
         const uid = ownerOf(doc);
         const dueDate: Date = t.dueDate.toDate();
+
+        const leads: number[] = Array.isArray(t.reminders) ? t.reminders : (await ctx.settings(uid)).taskLeads;
+        // Compatibilidad con tareas anteriores (reminderSent = aviso de 1 día ya enviado).
+        const sent: number[] = t.sentReminders || (t.reminderSent ? [1440] : []);
+        const minutesLeft = (dueDate.getTime() - now.getTime()) / 60000;
+        const reached = leads.filter(lead => minutesLeft <= lead && !sent.includes(lead));
+        if (!reached.length) { return; }
+
         const subject = t.subjectId ? await ctx.subject(uid, t.subjectId) : null;
         const items: { done: boolean }[] = t.items || [];
         const progress = items.length ? `${items.filter(i => i.done).length}/${items.length} pendientes` : '';
 
-        await doc.ref.update({ reminderSent: true });
+        notified++;
+        await doc.ref.update({ sentReminders: FieldValue.arrayUnion(...reached) });
         await ctx.send(uid, {
             title: `Entrega ${timeLeft(dueDate, now)}: ${t.title}`,
             body: [subject ? subject.name : '', formatLocal(dueDate), progress].filter(Boolean).join(' · '),
@@ -97,7 +120,7 @@ async function taskReminders(now: Date, ctx: RunContext): Promise<number> {
             tag: `task-${doc.id}`
         }, Math.max(60, Math.floor((dueDate.getTime() - now.getTime()) / 1000)));
     }));
-    return snapshot.size;
+    return notified;
 }
 
 // ---------------------------------------------------------------------------
@@ -106,6 +129,7 @@ async function taskReminders(now: Date, ctx: RunContext): Promise<number> {
 class RunContext {
     sent = 0;
     removedTokens = 0;
+    private users = new Map<string, Promise<FirebaseFirestore.DocumentData>>();
     private tokens = new Map<string, Promise<string[]>>();
     private subjects = new Map<string, Promise<FirebaseFirestore.DocumentData | undefined>>();
 
@@ -117,9 +141,25 @@ class RunContext {
         return this.subjects.get(key)!;
     }
 
+    /** users/{uid}, leído una vez por ejecución. */
+    private user(uid: string) {
+        if (!this.users.has(uid)) {
+            this.users.set(uid, db.doc(`users/${uid}`).get().then(s => s.data() || {}));
+        }
+        return this.users.get(uid)!;
+    }
+
+    async settings(uid: string): Promise<{ classLead: number, taskLeads: number[] }> {
+        const s = (await this.user(uid)).settings || {};
+        return {
+            classLead: typeof s.classLead === 'number' ? s.classLead : DEFAULT_CLASS_LEAD,
+            taskLeads: Array.isArray(s.taskLeads) ? s.taskLeads : DEFAULT_TASK_LEADS
+        };
+    }
+
     async send(uid: string, data: ReminderData, ttlSeconds: number): Promise<void> {
         if (!this.tokens.has(uid)) {
-            this.tokens.set(uid, db.doc(`users/${uid}`).get().then(s => (s.get('fcmTokens') as string[]) || []));
+            this.tokens.set(uid, this.user(uid).then(u => (u.fcmTokens as string[]) || []));
         }
         const tokens = await this.tokens.get(uid)!;
         if (!tokens.length) { return; }
@@ -189,7 +229,8 @@ function toMinutes(time: string): number {
 function timeLeft(due: Date, now: Date): string {
     const minutes = Math.round((due.getTime() - now.getTime()) / 60000);
     if (minutes < 60) { return `en ${minutes} min`; }
-    return `en ${Math.round(minutes / 60)} h`;
+    if (minutes < 36 * 60) { return `en ${Math.round(minutes / 60)} h`; }
+    return `en ${Math.round(minutes / 1440)} días`;
 }
 
 function formatLocal(date: Date): string {

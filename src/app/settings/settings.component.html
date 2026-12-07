@@ -1,0 +1,38 @@
+<main class="page-shell" *ngIf="settings$ | async as settings">
+    <header class="page-heading">
+        <div>
+            <h1>Ajustes</h1>
+            <p>Configura cuándo quieres recibir recordatorios. Cada tarea y cada materia puede cambiar estos valores.</p>
+        </div>
+    </header>
+
+    <h2 class="section-title">Notificaciones en este dispositivo</h2>
+    <section class="card panel push-callout" *ngIf="uid$ | async as uid">
+        <p>{{ pushText(pushState$ | async) }}</p>
+        <app-push-toggle [uid]="uid" variant="button"></app-push-toggle>
+    </section>
+
+    <h2 class="section-title">Clases</h2>
+    <section class="card panel">
+        <p class="text-muted" style="margin-top: 0;">Aviso antes de que empiece cada clase.</p>
+        <div class="lead-options" role="radiogroup" aria-label="Anticipación de los avisos de clases">
+            <label class="lead-option" *ngFor="let option of classOptions">
+                <input type="radio" name="classLead" [checked]="settings.classLead === option.value"
+                       (change)="save(settings, { classLead: option.value })">
+                <span>{{ option.label }}</span>
+            </label>
+        </div>
+    </section>
+
+    <h2 class="section-title">Tareas</h2>
+    <section class="card panel">
+        <p class="text-muted" style="margin-top: 0;">Avisos antes de cada entrega. Puedes marcar varios.</p>
+        <app-lead-checkboxes [selected]="settings.taskLeads" label="Anticipación de los avisos de tareas"
+                             (selectedChange)="save(settings, { taskLeads: $event })"></app-lead-checkboxes>
+        <p class="form-warning" *ngIf="!settings.taskLeads.length" style="margin: 12px 0 0;">
+            Sin opciones marcadas no recibirás avisos de tareas (salvo las que tengan su propia configuración).
+        </p>
+    </section>
+
+    <p class="text-muted" *ngIf="saved" role="status">Cambios guardados.</p>
+</main>

@@ -19,7 +19,7 @@
     </header>
 
     <section class="card push-callout" *ngIf="(pushState$ | async) === 'off' && (uid$ | async) as uid">
-        <p><strong>Activa los recordatorios.</strong> Te avisamos 15 minutos antes de cada clase y 24 horas antes de cada entrega.</p>
+        <p><strong>Activa los recordatorios.</strong> Te avisamos antes de cada clase y de cada entrega; elige cuándo en <a routerLink="/ajustes">Ajustes</a>.</p>
         <app-push-toggle [uid]="uid" variant="button"></app-push-toggle>
     </section>
 
