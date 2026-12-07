@@ -1,11 +1,12 @@
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { NgModule, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { TransferHttpCacheModule } from '@nguniversal/common';
 import { AngularFireModule } from 'angularfire2';
-import { AngularFirestoreModule } from 'angularfire2/firestore';
+import { AngularFirestoreModule, EnablePersistenceToken, FirestoreSettingsToken } from 'angularfire2/firestore';
 import { AngularFireAuthModule } from 'angularfire2/auth';
 
 import { environment } from '../environments/environment';
@@ -52,7 +53,12 @@ import { SubjectDetailComponent } from './subjects/detail/subject-detail.compone
     FormsModule,
     BrowserAnimationsModule
   ],
-  providers: [AuthService, AuthGuards, UserService, SubjectsService, ClassesService, TasksService],
+  providers: [
+    // Persistencia offline (leer y escribir sin conexión) solo en el navegador; en SSR no aplica.
+    { provide: EnablePersistenceToken, useFactory: isPlatformBrowser, deps: [PLATFORM_ID] },
+    // timestampsInSnapshots ya es el comportamiento por defecto en Firebase 5.8+.
+    { provide: FirestoreSettingsToken, useValue: {} },
+    AuthService, AuthGuards, UserService, SubjectsService, ClassesService, TasksService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
