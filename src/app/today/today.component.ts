@@ -6,6 +6,8 @@ import { map } from 'rxjs/operators';
 import { SubjectsService } from '../services/subjects.service';
 import { ClassesService } from '../services/classes.service';
 import { TasksService } from '../services/tasks.service';
+import { MessagingService, PushState } from '../services/messaging.service';
+import { AngularFireAuth } from 'angularfire2/auth';
 import { ISubject } from '../structures/subject';
 import { addDays, classOccursOn, formatDate, fromISODate, isSameDay, minutesOf, toISODate } from '../shared/dates';
 
@@ -17,6 +19,8 @@ import { addDays, classOccursOn, formatDate, fromISODate, isSameDay, minutesOf, 
 export class TodayComponent implements OnDestroy {
 
     vm$: Observable<any>;
+    pushState$: Observable<PushState>;
+    uid$: Observable<string | null>;
     private now = new BehaviorSubject<Date>(new Date());
     private timer: any;
 
@@ -25,7 +29,12 @@ export class TodayComponent implements OnDestroy {
                 subjects: SubjectsService,
                 classes: ClassesService,
                 tasks: TasksService,
+                messaging: MessagingService,
+                afAuth: AngularFireAuth,
                 @Inject(PLATFORM_ID) platformId: Object) {
+        this.pushState$ = messaging.state$;
+        this.uid$ = afAuth.authState.pipe(map(user => user ? user.uid : null));
+
         if (isPlatformBrowser(platformId)) {
             this.timer = setInterval(() => this.now.next(new Date()), 60000);
         }

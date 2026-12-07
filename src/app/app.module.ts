@@ -17,6 +17,8 @@ import { UserService } from './services/user.service';
 import { SubjectsService } from './services/subjects.service';
 import { ClassesService } from './services/classes.service';
 import { TasksService } from './services/tasks.service';
+import { MessagingService } from './services/messaging.service';
+import { PushToggleComponent } from './shared/push-toggle.component';
 import { AppComponent } from './base/app.component';
 import { LoginComponent } from './login/login.component';
 import { TaskRowComponent } from './shared/task-row.component';
@@ -35,6 +37,7 @@ import { SubjectDetailComponent } from './subjects/detail/subject-detail.compone
     LoginComponent,
     SubjectFormComponent,
     TaskRowComponent,
+    PushToggleComponent,
     TaskFormComponent,
     TasksComponent,
     TaskDetailComponent,
@@ -58,7 +61,7 @@ import { SubjectDetailComponent } from './subjects/detail/subject-detail.compone
     { provide: EnablePersistenceToken, useFactory: isPlatformBrowser, deps: [PLATFORM_ID] },
     // timestampsInSnapshots ya es el comportamiento por defecto en Firebase 5.8+.
     { provide: FirestoreSettingsToken, useValue: {} },
-    AuthService, AuthGuards, UserService, SubjectsService, ClassesService, TasksService],
+    AuthService, AuthGuards, UserService, SubjectsService, ClassesService, TasksService, MessagingService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

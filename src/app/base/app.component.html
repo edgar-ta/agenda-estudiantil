@@ -3,7 +3,7 @@
         <a routerLink="/" class="site-brand">
             <i class="fa fa-graduation-cap" aria-hidden="true"></i> Agenda Estudiantil
         </a>
-        <ng-container *ngIf="afAuth.authState | async">
+        <ng-container *ngIf="afAuth.authState | async as user">
             <div class="site-navigation">
                 <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
                     <i class="fa fa-sun-o" aria-hidden="true"></i><span>Hoy</span>
@@ -19,11 +19,28 @@
                 </a>
             </div>
             <div class="site-actions">
-                <button type="button" class="nav-logout" (click)="logout()" aria-label="Cerrar sesión" title="Cerrar sesión">
+                <app-push-toggle [uid]="user.uid"></app-push-toggle>
+                <button type="button" class="nav-logout" (click)="logout(user.uid)" aria-label="Cerrar sesión" title="Cerrar sesión">
                     <i class="fa fa-sign-out" aria-hidden="true"></i>
                 </button>
             </div>
         </ng-container>
     </div>
 </nav>
+
+<div class="offline-banner" *ngIf="offline" role="status">
+    <i class="fa fa-wifi" aria-hidden="true"></i> Sin conexión: tus cambios se guardan y se sincronizarán al volver la red.
+</div>
+
 <router-outlet></router-outlet>
+
+<div class="toast card" *ngIf="toast" role="alert">
+    <i class="fa fa-bell toast__icon" aria-hidden="true"></i>
+    <a class="toast__body" [routerLink]="toast.url" (click)="toast = null">
+        <strong>{{ toast.title }}</strong>
+        <span>{{ toast.body }}</span>
+    </a>
+    <button type="button" class="icon-button" (click)="toast = null" aria-label="Cerrar aviso">
+        <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+</div>
