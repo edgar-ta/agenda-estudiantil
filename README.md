@@ -79,6 +79,12 @@ worker y simular *Offline*.
 4. Con la pestaña visible el aviso aparece dentro de la app; con la pestaña en segundo plano o cerrada, como
    notificación del sistema. Si no llega nada, revisa el permiso del sitio y que Windows no esté en *No molestar*.
 
+La campana se activa **por sitio y por navegador**: activarla en `localhost` no registra el sitio de Vercel.
+En los logs (`firebase functions:log --only sendReminders`), cada ejecución indica cuántas clases y tareas
+encontró (`classesFound`, `tasksFound`), cuántas todavía no alcanzan su anticipación (`classesNotYet`,
+`tasksNotYet`), cuántas tienen los avisos desactivados y cuántos avisos se omitieron porque el usuario no
+tiene ningún dispositivo con la campana activada (`skippedNoTokens`).
+
 ## Despliegue en Vercel (sitio estático)
 
 Angular 7 no compila con las versiones de Node que ofrece Vercel, así que el build se hace localmente
@@ -116,7 +122,9 @@ Para que funcione en el dominio de Vercel:
 
 1. **Dominios autorizados (obligatorio)**: Firebase Console > Authentication > Configuración >
    *Dominios autorizados* > *Agregar dominio*: el dominio de producción de Vercel
-   (p. ej. `agenda-estudiantil.vercel.app`; confírmalo en Vercel > proyecto > *Domains*).
+   **`agenda-estudiantil-hazel.vercel.app`**. Para confirmarlo: Vercel > proyecto > *Domains*, o
+   `npx vercel@latest inspect <url-del-deploy>` (sección *Aliases*). No supongas el dominio por el nombre del
+   proyecto: `agenda-estudiantil.vercel.app` pertenece a otra app ajena a este proyecto.
    Sin esto, el login falla con `auth/unauthorized-domain`.
    - Se agrega solo el nombre de dominio, sin `https://` ni rutas.
    - No admite comodines: las URLs de *preview* de Vercel (`agenda-estudiantil-<hash>-….vercel.app`) no
@@ -125,7 +133,7 @@ Para que funcione en el dominio de Vercel:
 2. **Proveedor de Google habilitado**: Authentication > *Método de acceso* > Google, con un correo de soporte.
 3. **Restricciones de la API key (solo si las configuraste)**: si en Google Cloud > APIs y servicios >
    Credenciales la *Browser key* tiene restricción por sitios web (HTTP referrers), agrega
-   `https://agenda-estudiantil.vercel.app/*`. Si no tiene restricciones, no hay nada que hacer.
+   `https://agenda-estudiantil-hazel.vercel.app/*`. Si no tiene restricciones, no hay nada que hacer.
 
 No hace falta tocar el cliente OAuth de Google Cloud: el inicio de sesión pasa por
 `<proyecto>.firebaseapp.com/__/auth/handler`, que Firebase ya tiene registrado.

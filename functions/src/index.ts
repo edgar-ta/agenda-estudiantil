@@ -30,7 +30,10 @@ export const sendReminders = onSchedule(
         const now = new Date();
         const ctx = new RunContext();
         const [classes, tasks] = await Promise.all([classReminders(now, ctx), taskReminders(now, ctx)]);
-        logger.info('Recordatorios procesados', { classes, tasks, sent: ctx.sent, removedTokens: ctx.removedTokens });
+        // `classes`/`tasks` = avisos generados; `stats` explica por qué no se generaron otros.
+        logger.info('Recordatorios procesados', {
+            classes, tasks, sent: ctx.sent, removedTokens: ctx.removedTokens, ...ctx.stats
+        });
     }
 );
 
@@ -55,16 +58,19 @@ async function classReminders(now: Date, ctx: RunContext): Promise<number> {
             && (!c.termEnd || c.termEnd >= local.isoDate);
     });
 
+    ctx.stats.classesFound = snapshot.size;
+    ctx.stats.classesAlreadyNotified = snapshot.size - candidates.length;
+
     let notified = 0;
     await settle(candidates.map(async doc => {
         const c = doc.data();
         const uid = ownerOf(doc);
         const subject = await ctx.subject(uid, c.subjectId);
-        if (subject && subject.remindersEnabled === false) { return; }
+        if (subject && subject.remindersEnabled === false) { ctx.stats.classesDisabled++; return; }
 
         const lead: number = (subject && subject.classReminder) || (await ctx.settings(uid)).classLead;
         const minutesLeft = toMinutes(c.start) - local.minutes;
-        if (minutesLeft > lead) { return; } // todavía no toca; se revisará en la siguiente ejecución
+        if (minutesLeft > lead) { ctx.stats.classesNotYet++; return; } // se revisará en la siguiente ejecución
         const name = subject ? subject.name : 'Tu clase';
 
         notified++;
@@ -93,10 +99,12 @@ async function taskReminders(now: Date, ctx: RunContext): Promise<number> {
         .where('dueDate', '<=', Timestamp.fromDate(limit))
         .get();
 
+    ctx.stats.tasksFound = snapshot.size;
+
     let notified = 0;
     await settle(snapshot.docs.map(async doc => {
         const t = doc.data();
-        if (t.remindersEnabled === false) { return; }
+        if (t.remindersEnabled === false) { ctx.stats.tasksDisabled++; return; }
         const uid = ownerOf(doc);
         const dueDate: Date = t.dueDate.toDate();
 
@@ -105,7 +113,7 @@ async function taskReminders(now: Date, ctx: RunContext): Promise<number> {
         const sent: number[] = t.sentReminders || (t.reminderSent ? [1440] : []);
         const minutesLeft = (dueDate.getTime() - now.getTime()) / 60000;
         const reached = leads.filter(lead => minutesLeft <= lead && !sent.includes(lead));
-        if (!reached.length) { return; }
+        if (!reached.length) { ctx.stats.tasksNotYet++; return; } // ninguna anticipación nueva alcanzada
 
         const subject = t.subjectId ? await ctx.subject(uid, t.subjectId) : null;
         const items: { done: boolean }[] = t.items || [];
@@ -129,6 +137,13 @@ async function taskReminders(now: Date, ctx: RunContext): Promise<number> {
 class RunContext {
     sent = 0;
     removedTokens = 0;
+    /** Diagnóstico para los logs. */
+    stats = {
+        classesFound: 0, classesAlreadyNotified: 0, classesDisabled: 0, classesNotYet: 0,
+        tasksFound: 0, tasksDisabled: 0, tasksNotYet: 0,
+        /** Avisos que tocaban pero el usuario no tiene ningún dispositivo con la campana activada. */
+        skippedNoTokens: 0
+    };
     private users = new Map<string, Promise<FirebaseFirestore.DocumentData>>();
     private tokens = new Map<string, Promise<string[]>>();
     private subjects = new Map<string, Promise<FirebaseFirestore.DocumentData | undefined>>();
@@ -162,7 +177,11 @@ class RunContext {
             this.tokens.set(uid, this.user(uid).then(u => (u.fcmTokens as string[]) || []));
         }
         const tokens = await this.tokens.get(uid)!;
-        if (!tokens.length) { return; }
+        if (!tokens.length) {
+            this.stats.skippedNoTokens++;
+            logger.warn('Usuario sin tokens de FCM: se omite el aviso', { uid, title: data.title });
+            return;
+        }
 
         // Solo `data`: el service worker de la app construye la notificación (evita duplicados).
         const response = await getMessaging().sendEachForMulticast({
