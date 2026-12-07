@@ -27,3 +27,9 @@ webpack.records.json
 *.ngsummary.json
 *.metadata.json
 *.shim.ngstyle.ts
+
+# Firebase
+/functions/node_modules/
+/functions/lib/
+.firebase/
+firebase-debug.log
