@@ -1,0 +1,43 @@
+<main class="page-shell" *ngIf="vm$ | async as vm">
+    <header class="page-heading">
+        <div>
+            <h1>Tareas</h1>
+            <p>{{ vm.pendingCount }} pendiente(s)</p>
+        </div>
+        <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Estado">
+                <button type="button" *ngFor="let option of statusOptions"
+                        [class.is-selected]="vm.status === option.value" (click)="setFilter({ status: option.value })">
+                    {{ option.label }}
+                </button>
+            </div>
+            <select class="form-control filter-select" aria-label="Filtrar por materia"
+                    [ngModel]="vm.subjectFilter" (ngModelChange)="setFilter({ subject: $event })">
+                <option value="">Todas las materias</option>
+                <option value="none">Sin materia</option>
+                <option *ngFor="let subject of vm.subjects" [value]="subject.id">{{ subject.name }}</option>
+            </select>
+        </div>
+    </header>
+
+    <section class="card panel" *ngIf="creating" style="margin-bottom: 24px;">
+        <h2 class="section-title" style="margin-top: 0;">Nueva tarea</h2>
+        <app-task-form [subjects]="vm.subjects" [defaultSubjectId]="vm.defaultSubjectId"
+                       submitLabel="Crear y agregar pendientes" [cancelable]="true"
+                       (save)="create($event)" (cancel)="creating = false"></app-task-form>
+    </section>
+
+    <div class="task-list" *ngIf="vm.tasks.length">
+        <app-task-row *ngFor="let task of vm.tasks; trackBy: trackById" [task]="task"
+                      [subject]="vm.subjectById[task.subjectId]"></app-task-row>
+    </div>
+    <p class="empty-state" *ngIf="!vm.tasks.length && !creating">
+        {{ vm.status === 'done' ? 'Aún no terminas ninguna tarea.' : 'No hay tareas pendientes. 🎉' }}
+        <a href="" *ngIf="vm.status !== 'done'" (click)="$event.preventDefault(); creating = true">Crear una tarea</a>
+    </p>
+
+    <button type="button" class="fab" *ngIf="!creating" (click)="creating = true"
+            aria-label="Agregar tarea" title="Agregar tarea">
+        <i class="fa fa-plus" aria-hidden="true"></i>
+    </button>
+</main>

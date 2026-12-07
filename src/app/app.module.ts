@@ -21,6 +21,9 @@ import { LoginComponent } from './login/login.component';
 import { TaskRowComponent } from './shared/task-row.component';
 import { TodayComponent } from './today/today.component';
 import { ScheduleComponent } from './schedule/schedule.component';
+import { TaskFormComponent } from './shared/task-form.component';
+import { TasksComponent } from './tasks/tasks.component';
+import { TaskDetailComponent } from './tasks/detail/task-detail.component';
 import { SubjectFormComponent } from './shared/subject-form.component';
 import { SubjectsComponent } from './subjects/subjects.component';
 import { SubjectDetailComponent } from './subjects/detail/subject-detail.component';
@@ -31,6 +34,9 @@ import { SubjectDetailComponent } from './subjects/detail/subject-detail.compone
     LoginComponent,
     SubjectFormComponent,
     TaskRowComponent,
+    TaskFormComponent,
+    TasksComponent,
+    TaskDetailComponent,
     TodayComponent,
     ScheduleComponent,
     SubjectsComponent,

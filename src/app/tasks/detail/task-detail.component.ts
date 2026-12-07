@@ -1,0 +1,82 @@
+import { Component, OnDestroy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { combineLatest, Observable } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
+import { SubjectsService } from '../../services/subjects.service';
+import { TasksService } from '../../services/tasks.service';
+import { ITask, taskProgress } from '../../structures/task';
+import { TaskFormValue } from '../../shared/task-form.component';
+import { formatDate, fromNow } from '../../shared/dates';
+
+@Component({
+    selector: 'app-task-detail',
+    templateUrl: 'task-detail.component.html'
+})
+export class TaskDetailComponent implements OnDestroy {
+
+    vm$: Observable<any>;
+    newItem = '';
+    saved = false;
+    private taskId = '';
+    private savedTimer: any;
+
+    constructor(route: ActivatedRoute,
+                private router: Router,
+                subjects: SubjectsService,
+                private tasks: TasksService) {
+        this.vm$ = route.paramMap.pipe(
+            map(params => this.taskId = params.get('id') || ''),
+            switchMap(id => combineLatest(tasks.get(id), subjects.items$)),
+            map(([task, subjectList]) => {
+                if (!task) { return { task: null, subjects: subjectList }; }
+                const doneItems = task.items.filter(i => i.done).length;
+                return {
+                    task,
+                    subjects: subjectList,
+                    subject: subjectList.find(s => s.id === task.subjectId),
+                    dueLabel: `${formatDate(task.dueDate, 'dddd D [de] MMMM, HH:mm')} (${fromNow(task.dueDate)})`,
+                    doneItems,
+                    progress: taskProgress(task),
+                    allItemsDone: task.items.length > 0 && doneItems === task.items.length
+                };
+            })
+        );
+    }
+
+    ngOnDestroy(): void {
+        clearTimeout(this.savedTimer);
+    }
+
+    toggleDone(task: ITask): void {
+        this.tasks.update(this.taskId, { done: !task.done });
+    }
+
+    addItem(task: ITask): void {
+        const text = this.newItem.trim();
+        if (!text) { return; }
+        this.tasks.update(this.taskId, { items: [...task.items, { text, done: false }] });
+        this.newItem = '';
+    }
+
+    toggleItem(task: ITask, index: number): void {
+        const items = task.items.map((item, i) => i === index ? { ...item, done: !item.done } : item);
+        this.tasks.update(this.taskId, { items });
+    }
+
+    removeItem(task: ITask, index: number): void {
+        this.tasks.update(this.taskId, { items: task.items.filter((_, i) => i !== index) });
+    }
+
+    save(value: TaskFormValue): void {
+        this.tasks.update(this.taskId, value);
+        this.saved = true;
+        clearTimeout(this.savedTimer);
+        this.savedTimer = setTimeout(() => this.saved = false, 2500);
+    }
+
+    remove(task: ITask): void {
+        if (!confirm(`¿Eliminar "${task.title}"?`)) { return; }
+        this.tasks.remove(this.taskId);
+        this.router.navigate(['/tareas']);
+    }
+}

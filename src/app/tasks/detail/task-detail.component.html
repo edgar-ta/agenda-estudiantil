@@ -1,0 +1,71 @@
+<main class="page-shell" *ngIf="vm$ | async as vm">
+    <a routerLink="/tareas" class="back-link"><i class="fa fa-arrow-left" aria-hidden="true"></i> Tareas</a>
+
+    <p class="empty-state" *ngIf="!vm.task">
+        Esta tarea no existe o fue eliminada. <a routerLink="/tareas">Volver a tareas</a>
+    </p>
+
+    <ng-container *ngIf="vm.task as task">
+        <header class="page-heading">
+            <div>
+                <h1 [class.is-done-title]="task.done">{{ task.title }}</h1>
+                <p>
+                    <span *ngIf="vm.subject"><span class="color-dot" [style.background]="vm.subject.color"></span> {{ vm.subject.name }} · </span>
+                    Entrega {{ vm.dueLabel }}
+                </p>
+            </div>
+            <button type="button" class="btn" [class.btn-primary]="!task.done" [class.btn-secondary]="task.done" (click)="toggleDone(task)">
+                <i class="fa" [class.fa-check]="!task.done" [class.fa-undo]="task.done" aria-hidden="true"></i>
+                {{ task.done ? 'Reabrir tarea' : 'Marcar como terminada' }}
+            </button>
+        </header>
+
+        <h2 class="section-title">Pendientes</h2>
+        <section class="card panel">
+            <div class="checklist-progress" *ngIf="task.items.length">
+                <span>{{ vm.doneItems }} de {{ task.items.length }} · {{ vm.progress }}%</span>
+                <span class="progress"><span class="progress__bar" [style.width.%]="vm.progress"></span></span>
+            </div>
+
+            <ul class="checklist">
+                <li *ngFor="let item of task.items; let i = index" [class.is-done]="item.done">
+                    <label>
+                        <input type="checkbox" [checked]="item.done" (change)="toggleItem(task, i)">
+                        <span>{{ item.text }}</span>
+                    </label>
+                    <button type="button" class="icon-button" (click)="removeItem(task, i)" aria-label="Eliminar pendiente" title="Eliminar pendiente">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </li>
+            </ul>
+            <p class="text-muted" *ngIf="!task.items.length" style="margin-top: 0;">
+                Divide la tarea en pasos para llevar el avance.
+            </p>
+
+            <form class="checklist-add" (ngSubmit)="addItem(task)">
+                <input class="form-control" name="newItem" [(ngModel)]="newItem" maxlength="200"
+                       placeholder="Agregar un pendiente…" aria-label="Nuevo pendiente">
+                <button type="submit" class="btn btn-primary" [disabled]="!newItem.trim()" aria-label="Agregar pendiente">
+                    <i class="fa fa-plus" aria-hidden="true"></i>
+                </button>
+            </form>
+            <p class="form-warning" *ngIf="vm.allItemsDone && !task.done" style="margin: 12px 0 0;">
+                Completaste todos los pendientes. ¿Marcamos la tarea como terminada?
+            </p>
+        </section>
+
+        <h2 class="section-title">Detalles</h2>
+        <section class="card panel">
+            <app-task-form [task]="task" [subjects]="vm.subjects" (save)="save($event)"></app-task-form>
+            <p class="text-muted" *ngIf="saved" role="status">Cambios guardados.</p>
+        </section>
+
+        <h2 class="section-title">Zona de peligro</h2>
+        <section class="card panel form-actions form-actions--split" style="align-items: center;">
+            <span class="text-muted">Eliminar la tarea borra también sus pendientes.</span>
+            <button type="button" class="btn btn-danger" (click)="remove(task)">
+                <i class="fa fa-trash-o" aria-hidden="true"></i> Eliminar tarea
+            </button>
+        </section>
+    </ng-container>
+</main>
